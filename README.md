@@ -1,6 +1,16 @@
-# Volume Panel Percentage
+<p align="center">
+  <img src="assets/icon.png" alt="Volume Panel Percentage icon" width="192">
+</p>
 
-A minimal GNOME Shell extension that displays the output volume percentage next to the native volume icon in the top panel.
+<h1 align="center">Volume Panel Percentage</h1>
+
+<p align="center">A minimal volume percentage indicator for the native GNOME Shell top panel.</p>
+
+<p align="center">
+  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-blue">
+  <img alt="GNOME Shell 46" src="https://img.shields.io/badge/GNOME%20Shell-46-blue">
+  <a href="LICENSE"><img alt="License GPL-2.0-or-later" src="https://img.shields.io/badge/license-GPL--2.0--or--later-green"></a>
+</p>
 
 The original icon, theme and Quick Settings menu are preserved. The percentage follows the default output device and updates automatically when the volume or mute state changes.
 
