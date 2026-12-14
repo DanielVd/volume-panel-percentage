@@ -14,6 +14,12 @@
 
 The original icon, theme and Quick Settings menu are preserved. The percentage follows the default output device and updates automatically when the volume or mute state changes.
 
+## Preview
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="GNOME top panel showing the volume at 48% alongside native system indicators" width="192">
+</p>
+
 ## Compatibility
 
 - GNOME Shell 46 (Ubuntu 24.04).
