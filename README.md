@@ -37,6 +37,16 @@ gnome-extensions uninstall volume-panel-percentage@danielvedovato.it
 
 Disabling the extension restores the original panel.
 
+## Testing
+
+Run the automated tests with Node.js 22 or later:
+
+```sh
+node --experimental-vm-modules --test tests/extension.test.cjs
+```
+
+The tests use GNOME Shell API mocks. Validate the actual panel indicator and extension lifecycle in a GNOME Shell 46 session as well.
+
 ## Contributing
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages. Keep changes focused and follow the [GNOME Shell extension review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html).
