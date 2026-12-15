@@ -3,8 +3,9 @@
     "name": "Volume Panel Percentage",
     "description": "Displays the output volume percentage next to the native GNOME Shell panel volume icon.",
     "shell-version": [
-        "46"
+        "46",
+        "50"
     ],
-    "version-name": "1.0.0",
+    "version-name": "1.0.1",
     "url": "https://github.com/DanielVd/volume-panel-percentage"
 }
