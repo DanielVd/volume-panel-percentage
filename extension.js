@@ -8,7 +8,22 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 export default class VolumePanelPercentageExtension extends Extension {
     enable() {
-        this._indicator = Main.panel.statusArea.quickSettings._volumeOutput;
+        const quickSettings = Main.panel.statusArea.quickSettings;
+        if (quickSettings._volumeOutput) {
+            this._attach(quickSettings._volumeOutput);
+            return;
+        }
+
+        quickSettings._indicators.connectObject('child-added', (_, child) => {
+            if (child === quickSettings._volumeOutput) {
+                quickSettings._indicators.disconnectObject(this);
+                this._attach(child);
+            }
+        }, this);
+    }
+
+    _attach(indicator) {
+        this._indicator = indicator;
         this._icon = this._indicator._indicator;
         this._output = this._indicator._output;
 
@@ -41,6 +56,10 @@ export default class VolumePanelPercentageExtension extends Extension {
     }
 
     disable() {
+        if (!this._indicator) {
+            Main.panel.statusArea.quickSettings._indicators.disconnectObject(this);
+            return;
+        }
         this._output.disconnect(this._streamUpdatedId);
         this._icon.disconnect(this._iconVisibleId);
         this._label.destroy();

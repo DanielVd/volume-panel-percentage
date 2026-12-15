@@ -22,10 +22,22 @@ class SignalEmitter {
         assert.ok(this.handlers.delete(id));
     }
 
-    emit(signal) {
+    connectObject(signal, callback, owner) {
+        const id = this.connect(signal, callback);
+        this.handlers.get(id).owner = owner;
+    }
+
+    disconnectObject(owner) {
+        for (const [id, handler] of this.handlers) {
+            if (handler.owner === owner)
+                this.disconnect(id);
+        }
+    }
+
+    emit(signal, ...args) {
         for (const handler of this.handlers.values()) {
             if (handler.signal === signal)
-                handler.callback(this);
+                handler.callback(this, ...args);
         }
     }
 }
@@ -106,8 +118,12 @@ class Indicator {
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'extension.js'), 'utf8');
 
-async function setup(level = 0.456, visible = true) {
+async function setup(level = 0.456, visible = true, delayed = false) {
     const indicator = new Indicator(level, visible);
+    const quickSettings = {
+        _volumeOutput: delayed ? undefined : indicator,
+        _indicators: new SignalEmitter(),
+    };
     const context = vm.createContext({});
     const imports = new Map([
         ['gi://Clutter', {default: {ActorAlign: {CENTER: 1}}}],
@@ -115,7 +131,7 @@ async function setup(level = 0.456, visible = true) {
         ['resource:///org/gnome/shell/extensions/extension.js',
             {Extension: class {}}],
         ['resource:///org/gnome/shell/ui/main.js',
-            {panel: {statusArea: {quickSettings: {_volumeOutput: indicator}}}}],
+            {panel: {statusArea: {quickSettings}}}],
     ]);
 
     const module = new vm.SourceTextModule(source, {context});
@@ -132,7 +148,7 @@ async function setup(level = 0.456, visible = true) {
     const extension = new module.namespace.default();
     extension.enable();
 
-    return {extension, indicator, icon: indicator._indicator, output: indicator._output};
+    return {extension, indicator, icon: indicator._indicator, output: indicator._output, quickSettings};
 }
 
 test('adds the initial percentage after the native icon', async () => {
@@ -220,4 +236,34 @@ test('removes its label and signals on disable and re-enable', async () => {
     assert.deepEqual(indicator.children, [icon]);
     assert.equal(icon.handlers.size, 1);
     assert.equal(output.handlers.size, 1);
+});
+
+test('waits for the native output indicator on asynchronous startup', async () => {
+    const {extension, indicator, quickSettings} = await setup(0.456, true, true);
+    assert.equal(indicator.children.length, 1);
+    assert.equal(quickSettings._indicators.handlers.size, 1);
+    quickSettings._indicators.emit('child-added', {});
+    assert.equal(indicator.children.length, 1);
+    quickSettings._volumeOutput = indicator;
+    quickSettings._indicators.emit('child-added', indicator);
+    assert.equal(extension._label.text, '46%');
+    assert.equal(indicator.children.length, 2);
+    assert.equal(quickSettings._indicators.handlers.size, 0);
+    quickSettings._indicators.emit('child-added', indicator);
+    assert.equal(indicator.children.length, 2);
+    extension.disable();
+    assert.equal(indicator.children.length, 1);
+});
+
+test('cancels the pending attachment on disable and attaches on re-enable', async () => {
+    const {extension, indicator, quickSettings} = await setup(0.456, true, true);
+    extension.disable();
+    assert.equal(quickSettings._indicators.handlers.size, 0);
+    quickSettings._volumeOutput = indicator;
+    quickSettings._indicators.emit('child-added', indicator);
+    assert.equal(indicator.children.length, 1);
+    extension.enable();
+    assert.equal(indicator.children.length, 2);
+    extension.disable();
+    assert.equal(indicator.children.length, 1);
 });
