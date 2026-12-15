@@ -7,8 +7,8 @@
 <p align="center">A minimal volume percentage indicator for the native GNOME Shell top panel.</p>
 
 <p align="center">
-  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-blue">
-  <img alt="GNOME Shell 46 and 50" src="https://img.shields.io/badge/GNOME%20Shell-46%20%7C%2050-blue">
+  <img alt="Version 1.0.2" src="https://img.shields.io/badge/version-1.0.2-blue">
+  <img alt="GNOME Shell 46–50" src="https://img.shields.io/badge/GNOME%20Shell-46--50-blue">
   <a href="LICENSE"><img alt="License GPL-2.0-or-later" src="https://img.shields.io/badge/license-GPL--2.0--or--later-green"></a>
 </p>
 
@@ -22,7 +22,7 @@ The original icon, theme and Quick Settings menu are preserved. The percentage f
 
 ## Compatibility
 
-- GNOME Shell 46 (Ubuntu 24.04) and 50 (Ubuntu 26.04).
+- GNOME Shell 46–50.
 - No additional runtime dependencies.
 
 The extension uses internal GNOME Shell components; compatibility with other major versions is not assumed.
@@ -61,7 +61,7 @@ Run the automated tests with Node.js 22 or later:
 node --experimental-vm-modules --test tests/extension.test.cjs
 ```
 
-The tests use GNOME Shell API mocks. Validate the actual panel indicator and extension lifecycle in GNOME Shell 46 and 50 sessions as well.
+The tests use GNOME Shell API mocks. Validate the actual panel indicator and extension lifecycle in a supported GNOME Shell session as well.
 
 ## Contributing
 
